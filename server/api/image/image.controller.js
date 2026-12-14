@@ -5,8 +5,8 @@ var request = require('request');
 // Get one image
 exports.show = function (req, res) {
   var imageName = req.params.id,
-    primaryColor = req.query.primaryColor || '010101',
-    secondaryColor = req.query.secondaryColor || 'EFEFEF';
+    primaryColor = hexColor(req.query.primaryColor, '010101'),
+    secondaryColor = hexColor(req.query.secondaryColor, 'EFEFEF');
 
   var suffix = primaryColor === '000000' ? '-mono' : '-color-light',
     filename = imageName.replace('.svg', '') + suffix + '.svg',
@@ -29,6 +29,11 @@ exports.show = function (req, res) {
     res.status(200).set(response.headers).send(data);
   });
 };
+
+// The colors are written into the SVG served from this origin, so only hex digits are allowed.
+function hexColor(value, fallback) {
+  return typeof value === 'string' && /^[0-9a-f]{3,8}$/i.test(value) ? value : fallback;
+}
 
 function handleError(res, err) {
   return res.status(500).send(err);
